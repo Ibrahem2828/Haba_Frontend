@@ -1,0 +1,22 @@
+name: Mobile finance checks
+on:
+  push:
+    branches: [cycle-05-mobile-finance]
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --ignore-scripts --no-audit --no-fund --legacy-peer-deps
+      - run: npm test
+      - run: npm run check
+      - run: EXPO_PUBLIC_APP=staff npx --no-install expo export -p android --output-dir dist/staff --max-workers 1
+      - run: EXPO_PUBLIC_APP=customer npx --no-install expo export -p android --output-dir dist/customer --max-workers 1

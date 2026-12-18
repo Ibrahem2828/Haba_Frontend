@@ -1,3 +1,4 @@
+import Finance from './Finance'
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {View,Text,TextInput,Pressable,StyleSheet,Share} from 'react-native'
 import * as vault from 'expo-secure-store'
@@ -95,6 +96,7 @@ export default function Register({api,owner,manager,grants}:Props){
    tell('اعتُمدت الفاتورة '+result.invoice.number+' بمبلغ '+result.invoice.total+' ل.س')
  }
  async function checkout(){
+   if((await book(vault,'finance.'+owner+'.'+api.device()).read()).request)throw Error('تحقق من العملية المعلقة من المالية أولاً')
    if(cart.some(x=>!!x.allocation_id!==offline))throw Error('تغير الاتصال، أعد اختيار البنود')
    if(!cart.length||total()<=0)throw Error('تحقق من السلة والحسم')
    const payment=cash(total(),offline?'':field('wire'),field('received'),field('ref'))
@@ -180,7 +182,12 @@ export default function Register({api,owner,manager,grants}:Props){
        const net=offline?display(total()):(await api.call('sales/quote',{lines,invoice_discount:value('extra')})).net_total
        tell('الصافي '+net+' · الباقي '+p.change+' ل.س')
      })}
-     {!!cart.length&&button(offline?'تسجيل بيع نقدي مؤقت':'تأكيد البيع',checkout,true)}
+     {!offline&&!!cart.length&&<Finance api={api} owner={owner} manager={manager} grants={grants} done={reset} cart={()=>{
+       if(field('wire')||field('ref'))throw Error('احذف بيانات التحويل قبل البيع الآجل أو التبديل')
+       if(!till.id||till.closed)throw Error('افتح الصندوق أولاً')
+       return {lines,net:total(),invoice_discount:value('extra'),till_id:till.id,reason:field('why')}
+     }}/>}
+     {!!cart.length&&button(offline?'تسجيل بيع نقدي مؤقت':'تأكيد البيع المدفوع بالكامل',checkout,true)}
    </>}
    {page==='الصندوق'&&can('cashbox')&&<>
      <Text style={s.note}>المتوقع {till.expected??'—'} · شام كاش {till.sham_cash??'—'} · الفرق {till.difference??'—'}</Text>
