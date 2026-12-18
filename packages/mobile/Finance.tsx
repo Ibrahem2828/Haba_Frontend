@@ -52,7 +52,7 @@ export default function Finance({api,owner,manager,grants,cart,done}:Props){
  }
  useEffect(()=>{void run(load)},[])
  function btn(title:string,action:()=>any,selected=false,key=title){
-   return <Pressable key={key} accessibilityRole="button" disabled={busy} style={[s.btn,selected&&s.selected]} onPress={()=>run(action)}>
+   return <Pressable key={key} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{disabled:busy,busy}} disabled={busy} style={({pressed})=>[s.btn,selected&&s.selected,pressed&&{backgroundColor:selected?theme.colors.pressed:brand.rose},busy&&{opacity:0.65}]} onPress={()=>run(action)}>
      <Text style={[s.text,selected&&{color:brand.customerBackground}]}>{title}</Text>
    </Pressable>
  }
@@ -190,6 +190,6 @@ export default function Finance({api,owner,manager,grants,cart,done}:Props){
 const s=StyleSheet.create({
  stack:{gap:10},wrap:{flexDirection:'row',flexWrap:'wrap',gap:8},selected:{backgroundColor:brand.primary},
  text:{fontSize:16,color:brand.ink,textAlign:'right'},note:{fontSize:17,fontWeight:'bold',color:brand.primary,textAlign:'right'},
- input:{minHeight:52,borderWidth:1,borderColor:theme.colors.outline,borderRadius:theme.radius.input,padding:10,textAlign:'right',color:brand.ink},
- btn:{minHeight:52,borderWidth:1,borderColor:brand.primary,borderRadius:theme.radius.input,padding:12,justifyContent:'center'}
+ input:{minHeight:theme.buttonMinHeight,borderWidth:1,borderColor:theme.colors.outline,borderRadius:theme.radius.input,padding:10,textAlign:'right',color:brand.ink},
+ btn:{maxWidth:'100%',minWidth:theme.touchMin,backgroundColor:brand.surface,minHeight:theme.buttonMinHeight,borderWidth:1,borderColor:brand.primary,borderRadius:theme.radius.input,padding:12,justifyContent:'center'}
 })
