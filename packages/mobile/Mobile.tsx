@@ -1,3 +1,4 @@
+import Register from './Register'
 import React,{useEffect,useRef,useState} from 'react'
 import {AppState,BackHandler,Image,KeyboardAvoidingView,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View} from 'react-native'
 import {uuid} from 'expo-modules-core'
@@ -9,7 +10,7 @@ import {client} from './client'
 
 import Catalog from './Catalog'
 import Stock from './Stock'
-type Page='المخزون والمشتريات'|'المنتجات'|'دخول'|'حساب جديد'|'استعادة الحساب'|'حسابي'|'الموظفون'|'الأجهزة'|'سجل النشاط'|'التشخيص'|'الصلاحيات'|'تغيير كلمة المرور'
+type Page='نقطة البيع'|'المخزون والمشتريات'|'المنتجات'|'دخول'|'حساب جديد'|'استعادة الحساب'|'حسابي'|'الموظفون'|'الأجهزة'|'سجل النشاط'|'التشخيص'|'الصلاحيات'|'تغيير كلمة المرور'
 type Kind='customer'|'staff'|'manager'|'support'
 type Profile={user:{id:string,identifier:string,role:Kind},grants:string[]}
 type Row={id:string,identifier:string,active:boolean,revoked_at:string,user_id:string,action:string,at:string,reason:string,last_seen_at:string}
@@ -115,6 +116,7 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
       <Text style={styles.text}>{roles[me.user.role]} · {me.user.identifier}</Text>
       {me.user.role==='staff'&&<Text style={styles.text}>سعر البيع متاح دائماً. {me.grants.map(x=>permissions[x]).join('، ')}</Text>}
       {staff&&me.user.role!=='support'&&button('المنتجات',()=>go('المنتجات'),true)}
+      {staff&&me.user.role!=='support'&&(manager||me.grants.includes('sale')||me.grants.includes('cashbox'))&&button('نقطة البيع',()=>go('نقطة البيع'))}
       {staff&&me.user.role!=='support'&&button('المخزون والمشتريات',()=>go('المخزون والمشتريات'))}
       {manager&&Object.keys(lists).map(n=>button(n,()=>list(n as keyof typeof lists),n==='الموظفون'))}
       {me.user.role==='support'&&button('تشخيص الاتصال',async()=>{
@@ -128,6 +130,7 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
       {button('تغيير كلمة المرور',()=>go('تغيير كلمة المرور'))}
       {button('تسجيل الخروج',api.logout)}
     </>}
+    {page==='نقطة البيع'&&me&&staff&&me.user.role!=='support'&&<Register api={api} owner={me.user.id} manager={manager} grants={me.grants}/>}
     {page==='المخزون والمشتريات'&&me&&staff&&me.user.role!=='support'&&<Stock api={api} owner={me.user.id} manager={manager} grants={me.grants}/>}
     {page==='المنتجات'&&me&&staff&&me.user.role!=='support'&&<Catalog api={api} owner={me.user.id} manager={manager} grants={me.grants}/>}
     {page==='تغيير كلمة المرور'&&<>

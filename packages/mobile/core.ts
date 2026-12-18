@@ -24,8 +24,11 @@ export function queue(store:Store,account:string){
   }
   return {append,read}
 }
-export const permissions:Record<string,string>={receive:'اعتماد الاستلام',adjust:'اعتماد الجرد',transfer:'نقل المخزون',allocate:'حصص الأجهزة',cost:'تكاليف الشراء',publish:'نشر المنتجات',price:'تسعير المنتجات',history:'تاريخ الأسعار',catalog:'المنتجات',inventory:'المخزون',purchase:'المشتريات',sale:'البيع',discount:'الحسم',deposit:'العربون',credit:'الدين',returns:'الإرجاع',finance:'المالية والتكلفة',link:'ربط الفواتير',requests:'الطلبات',sync:'المزامنة'}
+export const permissions:Record<string,string>={export:'تصدير الفواتير',cashbox:'إدارة الصندوق',warehouse_sale:'البيع من المستودع',receive:'اعتماد الاستلام',adjust:'اعتماد الجرد',transfer:'نقل المخزون',allocate:'حصص الأجهزة',cost:'تكاليف الشراء',publish:'نشر المنتجات',price:'تسعير المنتجات',history:'تاريخ الأسعار',catalog:'المنتجات',inventory:'المخزون',purchase:'المشتريات',sale:'البيع',discount:'الحسم',deposit:'العربون',credit:'الدين',returns:'الإرجاع',finance:'المالية والتكلفة',link:'ربط الفواتير',requests:'الطلبات',sync:'المزامنة'}
 export const errors:Record<string,string>={
+  DISCOUNT_LIMIT:'تجاوزت حد الحسم المسموح',TILL_CHANGED:'تغير الصندوق، حدّث البيانات',TILL_CLOSED:'الصندوق مغلق',
+  DUPLICATE_TRANSFER:'رقم التحويل مستخدم',BELOW_COST:'السعر أقل من التكلفة ويحتاج موافقة المدير',
+  DUPLICATE_LINE:'أدخل الكمية في بند واحد',TILL_OPEN:'يوجد صندوق مفتوح بالفعل',
   PROTECTED_STOCK:'الرصيد محجوز أو مخصص لجهاز',STALE_COUNT:'تغيّر الرصيد بعد العدّ. ابدأ جرداً جديداً',
   OVER_RECEIPT:'الكمية تتجاوز المتبقي',OVERPAYMENT:'الدفعة تتجاوز المستحق',OFFLINE_UNSETTLED:'يلزم إقرار الجهاز وتسوية حصته',
   STOCK_UNAVAILABLE:'الكمية المتاحة لا تكفي',SETTLE_VALUE_FIRST:'يلزم تسوية فرق تقييم الرصيد قبل تغيير الطريقة',

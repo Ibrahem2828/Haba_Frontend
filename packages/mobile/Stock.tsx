@@ -1,3 +1,5 @@
+import {book} from './retail'
+import * as vault from 'expo-secure-store'
 import React,{useEffect,useRef,useState} from 'react'
 import {View,Text,TextInput,Pressable,StyleSheet,Image} from 'react-native'
 import {getDocumentAsync} from 'expo-document-picker'
@@ -262,7 +264,14 @@ export default function Stock(props:Props){
       </>}
       {get('allocations').filter(x=>x.status==='active').map(x=><View style={s.card} key={x.id}>
         <Text style={s.txt}>{sku(x.variant_id)} · {location(x.location_id)} · {x.allocated_qty} · جهاز {x.device_id.slice(-8)}</Text>
-        {x.device_id===api.device()&&btn('إقرار عدم وجود مبيعات معلّقة',async()=>{const a=await write('inventory/allocations/'+x.id+'/ack',{});set('ack'+x.id,a.device_ack_id)})}
+        {x.device_id===api.device()&&btn('إقرار عدم وجود مبيعات معلّقة',async()=>{const local=book(vault,props.owner+'.'+api.device())
+          const saved=await local.read()
+          if(saved.pending.length)throw Error('زامن المبيعات أولاً')
+          if(saved.snapshot){
+            saved.snapshot.allocations=saved.snapshot.allocations.filter((q:Data)=>q.id!==x.id)
+            await local.write(saved)
+          }
+          const a=await write('inventory/allocations/'+x.id+'/ack',{});set('ack'+x.id,a.device_ack_id)})}
         {!!val('ack'+x.id)&&<Text selectable style={s.txt}>{val('ack'+x.id)}</Text>}
         {can('allocate')&&<>{field('ack'+x.id,'معرّف إقرار الجهاز')}{field('why'+x.id,'سبب التسوية')}
          {btn('تسوية وتحرير الحصة',async()=>{await write('inventory/allocations/'+x.id+'/reconcile',{device_ack_id:val('ack'+x.id),reason:val('why'+x.id)});await open(tab)})}

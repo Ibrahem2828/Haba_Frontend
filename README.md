@@ -31,3 +31,23 @@ npx expo export --platform android --output-dir dist/customer --max-workers 1 --
 ادخل من تطبيق المحل إلى المخزون والمشتريات. أنشئ مورداً ثم اختر شراء جديد. للشراء بالسيري أدخل عدد السيريات وسعر السيري الواحد ثم أضف المقاسات بعددها داخل سيري واحد. اضغط احتساب التكلفة لمراجعة إجمالي القطع والنقل قبل حفظ المسودة. من فواتير الموردين اختر الموقع والعدد المستلم من كل مقاس ثم اعتمد الاستلام. السداد والمرتجع يحتاجان مرجعاً فريداً. يختار المدير طريقة احتساب التكلفة مع سبب التغيير.
 
 تقبل المعاينة ملف Excel بصف عناوين sku وqty وunit_cost. الاستيراد لبنود شراء بالقطعة ولا ينشئ منتجات أو يزيد المخزون مباشرة. يمكنك إنشاء منتج من داخل الفاتورة. عقد الدورة packages/contracts/cycle03.json. اختبر على جهازين قبل الاعتماد، وراجع آخر حركة عند انقطاع الشبكة قبل تكرار إجراء من جلسة جديدة. مفتاح إعادة الإرسال محفوظ في ذاكرة الشاشة لنفس الطلب. لا تُسجل مبيعات من حصة الجهاز في هذه الدورة.
+
+
+## HR-SRS-C04 · Retail checkout
+
+One shared till, retail prices in SYP, manager-defined staff discount ceilings.
+Cash and manually confirmed Sham Cash references are recorded. No payment gateway.
+Use the paired cycle04.json contract. Apply migration 0009 before updating staff devices.
+Legacy sale and sync endpoints are disabled. Reconcile outstanding legacy queues before upgrading.
+
+| Acceptance | Evidence |
+| --- | --- |
+| T04-01 and T04-06 | Checkout.test_once, test_offline and RaceCheckout.test_concurrent_replay (PostgreSQL) |
+| T04-02 and T04-03 | test_markup, test_limit_combines_both and mobile cash math |
+| T04-04 and T04-05 | test_offline, test_expired and mobile quota and storage recovery tests |
+| T04-07 | test_pdf, test_employee_cannot_administer_shared_register |
+
+Offline cash requires a previously refreshed device quota and open till.
+Provisional operations retry in the register with an empty cart. Review conflicts manually.
+Sync every device before closing. Reopening the app offline, Android PDF storage,
+physical device network transitions and PostgreSQL concurrency require acceptance on target infrastructure.
