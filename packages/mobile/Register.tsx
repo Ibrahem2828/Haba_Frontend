@@ -36,8 +36,8 @@ export default function Register({api,owner,manager,grants}:Props){
    finally{lock.current=false;wait(false)}
  }
  function button(title:string,action:()=>any,selected=false,key=title){
-   return <Pressable key={key} accessibilityRole="button" disabled={busy} onPress={()=>run(action)}
-     style={[s.button,selected&&{backgroundColor:brand.primary}]}>
+   return <Pressable key={key} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{disabled:busy,busy}} disabled={busy} onPress={()=>run(action)}
+     style={({pressed})=>[s.button,selected&&{backgroundColor:brand.primary},pressed&&{backgroundColor:selected?theme.colors.pressed:brand.rose},busy&&{opacity:0.65}]}>
      <Text style={[s.text,selected&&{color:brand.customerBackground}]}>{title}</Text></Pressable>
  }
  function input(k:string,label:string,numeric=false){
@@ -246,6 +246,6 @@ const s=StyleSheet.create({
  stack:{gap:10},wrap:{flexDirection:'row',flexWrap:'wrap',gap:8},
  text:{fontSize:16,color:brand.ink,textAlign:'right'},
  note:{fontSize:17,fontWeight:'bold',textAlign:'right',padding:12,color:brand.primary,backgroundColor:brand.customerBackground,borderRadius:theme.radius.card},
- input:{minHeight:52,borderWidth:1,borderColor:theme.colors.outline,borderRadius:theme.radius.input,padding:10,textAlign:'right',color:brand.ink},
- button:{minHeight:52,borderWidth:1,borderColor:brand.primary,borderRadius:theme.radius.input,padding:12,justifyContent:'center'}
+ input:{minHeight:theme.buttonMinHeight,borderWidth:1,borderColor:theme.colors.outline,borderRadius:theme.radius.input,padding:10,textAlign:'right',color:brand.ink},
+ button:{maxWidth:'100%',minWidth:theme.touchMin,backgroundColor:brand.surface,minHeight:theme.buttonMinHeight,borderWidth:1,borderColor:brand.primary,borderRadius:theme.radius.input,padding:12,justifyContent:'center'}
 })
