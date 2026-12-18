@@ -35,7 +35,7 @@ export default function Finance({api,owner,manager,grants,cart,done}:Props){
  const till_id=settings.till_id
  const tabs=cart?[...(can('credit')?['بيع بالدين']:[]),...(can('returns')?['تبديل']:[])]:
    [...(can('credit')?['الذمم']:[]),...(can('returns')?['إرجاع']:[]),
-    ...(can('finance')?['مصروف','الأرباح']:[]),...(manager?['سحب شخصي','التفويض','السياسة']:[])]
+    ...(can('finance')?['مصروف','الأرباح']:[]),...(manager?['التالف','سحب شخصي','التفويض','السياسة']:[])]
  async function run(action:()=>any){
    if(lock.current)return
    lock.current=true;wait(true);tell('')
@@ -117,6 +117,7 @@ export default function Finance({api,owner,manager,grants,cart,done}:Props){
    {!!pending&&btn('استكمال الطلب المعلّق بنفس المعرّف',()=>submit(pending),true)}
    {!pending&&<View style={s.wrap}>{tabs.map(p=>btn(p,async()=>{
      go(tab===p?'':p);edit({});patch({});await load()
+     if(p==='التالف')update({damaged:(await call('damaged')).items})
    },p===tab))}</View>}
    {!!notice&&<Text accessibilityLiveRegion="polite" style={s.note}>{notice}</Text>}
    {busy&&<Text style={s.text}>جارٍ التحقق…</Text>}
@@ -152,6 +153,10 @@ export default function Finance({api,owner,manager,grants,cart,done}:Props){
      {tab==='مصروف'&&policy.categories.map((x:string)=>btn(x,()=>set('category',x),x===get('category')))}
      {input('value','المبلغ بالليرة',true)}{input('reason','البيان')}
      {btn('تسجيل '+tab,()=>confirm(tab==='مصروف'?'expense':'drawing',{till_id,amount:money('value'),category:get('category'),reason:get('reason')},tab+' · '+money('value')+' · '+get('reason')),true)}
+   </>}
+   {tab==='التالف'&&<>
+     <Text style={s.note}>مرتجعات تالفة مستبعدة من البيع · آخر ١٠٠ عملية</Text>
+     {data.damaged?.map((x:Row)=><Text key={x.id} style={s.text}>{x.number} · {x.name} × {x.qty} · {x.reason}</Text>)}
    </>}
    {tab==='التفويض'&&<>
      {input('phone','رقم الهاتف')}{input('limit','السقف بالليرة · صفر للإيقاف',true)}
