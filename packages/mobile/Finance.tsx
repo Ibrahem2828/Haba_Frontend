@@ -89,6 +89,7 @@ export default function Finance({api,owner,manager,grants,cart,done}:Props){
  }
  function plan(){
    const sale=cart!()
+   if(!till_id||sale.till_id!==till_id)throw Error('تغيّر الصندوق، حدّث نقطة البيع أولاً')
    const down=amount(get('down')||'0')
    const rows=schedule(sale.net-down,get('first'),number('count'))
    const {net,...payload}=sale
@@ -105,12 +106,14 @@ export default function Finance({api,owner,manager,grants,cart,done}:Props){
    const qty=number('qty')
    if(!Number.isInteger(qty)||qty<1||qty>line.remaining)throw Error('تحقق من الكمية')
    const replacement=cart?.()
+   if(!till_id||(replacement&&replacement.till_id!==till_id))throw Error('تغيّر الصندوق، حدّث نقطة البيع أولاً')
+   if(replacement&&(!Number.isSafeInteger(replacement.net)||replacement.net<=0))throw Error('تحقق من مبلغ التبديل والحسم')
    if(replacement&&(replacement.lines.length!==1||replacement.lines[0].qty!==qty))throw Error('اختر بنداً بديلاً بنفس الكمية')
    const diff=(replacement?.net??0)-amount(line.price)*qty
    return confirm('return',{till_id,number:data.invoice.number,line_id:line.id,qty,reason:get('reason'),
      sellable:!get('damaged'),override:!!get('override'),...(replacement?{lines:replacement.lines,invoice_discount:replacement.invoice_discount}:{})},
      data.invoice.number+' · '+line.name+' × '+qty+' · '+(get('damaged')?'تالف':'صالح')+'\n'+
-     (diff>0?'تحصيل نقدي ':'يخصم من الدين ثم يرد الباقي ')+display(Math.abs(diff))+' ل.س')
+     (diff===0?'تبديل دون فرق نقدي':(diff>0?'تحصيل نقدي ':'يخصم من الدين ثم يرد الباقي ')+display(Math.abs(diff))+' ل.س'))
  }
  if(!tabs.length)return null
  const report=data.report
