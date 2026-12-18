@@ -86,7 +86,7 @@ export default function Stock(props:Props){
  }
  useEffect(()=>{void run(()=>load('balance'))},[])
  function btn(title:string,fn:()=>unknown,on=false,id=title){
-   return <Pressable key={id} accessibilityRole="button" disabled={busy} style={[s.btn,on&&s.primary]} onPress={()=>void run(fn)}>
+   return <Pressable key={id} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{disabled:busy,busy}} disabled={busy} style={({pressed})=>[s.btn,on&&s.primary,pressed&&{backgroundColor:on?theme.colors.pressed:brand.rose},busy&&{opacity:0.65}]} onPress={()=>void run(fn)}>
     <Text style={[s.txt,{textAlign:'center',color:on?brand.surface:brand.primary}]}>{title}</Text>
    </Pressable>
  }
@@ -284,7 +284,7 @@ export default function Stock(props:Props){
 const s=StyleSheet.create({
  stack:{gap:12},wrap:{flexDirection:'row',flexWrap:'wrap',gap:8},card:{padding:12,borderRadius:theme.radius.card,backgroundColor:brand.customerBackground,gap:8,textAlign:'right',fontSize:16,color:brand.ink},
  txt:{textAlign:'right',fontSize:16,lineHeight:26,color:brand.ink},title:{textAlign:'right',fontSize:20,fontWeight:'700',color:brand.ink},
- input:{minHeight:52,borderWidth:1,borderColor:theme.colors.outline,borderRadius:theme.radius.input,padding:10,textAlign:'right',color:brand.ink,fontSize:16},
- btn:{minHeight:52,borderWidth:1,borderColor:brand.primary,borderRadius:theme.radius.input,padding:10,justifyContent:'center'},
+ input:{minHeight:theme.buttonMinHeight,borderWidth:1,borderColor:theme.colors.outline,borderRadius:theme.radius.input,padding:10,textAlign:'right',color:brand.ink,fontSize:16},
+ btn:{maxWidth:'100%',minWidth:theme.touchMin,backgroundColor:brand.surface,minHeight:theme.buttonMinHeight,borderWidth:1,borderColor:brand.primary,borderRadius:theme.radius.input,padding:10,justifyContent:'center'},
  primary:{backgroundColor:brand.primary},info:{padding:12,textAlign:'right',color:brand.ink,backgroundColor:brand.rose}
 })
