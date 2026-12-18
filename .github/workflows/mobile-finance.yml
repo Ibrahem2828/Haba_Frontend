@@ -18,5 +18,17 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund --legacy-peer-deps
       - run: npm test
       - run: npm run check
-      - run: EXPO_PUBLIC_APP=staff npx --no-install expo export -p android --output-dir dist/staff --max-workers 1
-      - run: EXPO_PUBLIC_APP=customer npx --no-install expo export -p android --output-dir dist/customer --max-workers 1
+      - run: EXPO_PUBLIC_APP=staff npx --no-install expo export --clear -p android --output-dir dist/staff --max-workers 1
+      - run: EXPO_PUBLIC_APP=customer npx --no-install expo export --clear -p android --output-dir dist/customer --max-workers 1
+      - name: Reject a reused staff entry bundle in the customer build
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          def bundle(app):
+              files = list(Path('dist', app, '_expo/static/js/android').glob('index-*.hbc'))
+              if len(files) != 1:
+                  raise SystemExit(f'Expected one Hermes entry for {app}')
+              return files[0].name
+          if bundle('staff') == bundle('customer'):
+              raise SystemExit('Both Android apps exported the same entry')
+          PY
