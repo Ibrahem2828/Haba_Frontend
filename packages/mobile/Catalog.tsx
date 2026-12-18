@@ -69,8 +69,8 @@ export default function Catalog({api,owner,manager,grants}:Props){
    await refresh()
  })},[])
  function btn(title:string,act:()=>unknown,selected=false){
-   return <Pressable key={title} accessibilityRole="button" disabled={busy} onPress={()=>void run(async()=>{await act()})}
-    style={[s.button,selected&&s.highlight]}><Text style={[s.label,{color:selected?palette.surface:palette.primary,textAlign:'center'}]}>{title}</Text></Pressable>
+   return <Pressable key={title} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{disabled:busy,busy}} disabled={busy} onPress={()=>void run(async()=>{await act()})}
+    style={({pressed})=>[s.button,selected&&s.highlight,pressed&&{backgroundColor:selected?theme.colors.pressed:palette.rose},busy&&{opacity:0.65}]}><Text style={[s.label,{color:selected?palette.surface:palette.primary,textAlign:'center'}]}>{title}</Text></Pressable>
  }
  function field(title:string,value:string,set:(x:string)=>void,numeric=false){
    return <View><Text style={s.label}>{title}</Text><TextInput style={s.input} accessibilityLabel={title} editable={!busy} value={value}
@@ -187,6 +187,6 @@ export default function Catalog({api,owner,manager,grants}:Props){
 const s=StyleSheet.create({
  stack:{gap:12},card:{padding:12,borderRadius:theme.radius.card,backgroundColor:palette.customerBackground,gap:8},
  label:{fontSize:16,lineHeight:26,color:palette.ink,textAlign:'right'},title:{fontSize:20,fontWeight:'700',color:palette.ink,textAlign:'right'},
- button:{borderRadius:theme.radius.input,borderWidth:1,borderColor:palette.primary,minHeight:52,justifyContent:'center',padding:10},
- highlight:{backgroundColor:palette.primary},input:{borderColor:theme.colors.outline,borderWidth:1,borderRadius:theme.radius.input,minHeight:52,color:palette.ink,textAlign:'right',fontSize:16,padding:10}
+ button:{maxWidth:'100%',minWidth:theme.touchMin,backgroundColor:palette.surface,borderRadius:theme.radius.input,borderWidth:1,borderColor:palette.primary,minHeight:theme.buttonMinHeight,justifyContent:'center',padding:10},
+ highlight:{backgroundColor:palette.primary},input:{borderColor:theme.colors.outline,borderWidth:1,borderRadius:theme.radius.input,minHeight:theme.buttonMinHeight,color:palette.ink,textAlign:'right',fontSize:16,padding:10}
 })
