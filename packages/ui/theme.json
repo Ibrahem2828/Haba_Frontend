@@ -1,0 +1,7 @@
+{
+ "colors":{"pressed":"#861823","secondary":"#665359","outline":"#887078","success":"#146342","warning":"#804600","error":"#951638","disabled":"#EEE6E4","focus":"#234D88"},
+ "space":[0,4,8,12,16,20,24,32,40,48],
+ "radius":{"input":12,"card":16,"sheet":24,"pill":999},
+ "type":{"title":[24,36,700],"heading":[20,32,700],"body":[16,26,400],"action":[16,26,600],"caption":[14,22,400]},
+ "touchMin":48,"buttonMinHeight":52,"motionMs":[120,200,280]
+}
