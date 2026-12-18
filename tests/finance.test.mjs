@@ -55,3 +55,11 @@ test('pending payment survives Arabic separators, app restart and failed storage
  }
  assert.equal((await book(store,'finance.b').read()).request,undefined)
 })
+
+import {definitiveFailure} from '../packages/mobile/retry.ts'
+test('retain operation UUID on ambiguous errors and throttling',()=>{
+ for(const status of [undefined,0,401,408,425,429,500,502,503,504])
+   assert.equal(definitiveFailure(status),false)
+ for(const status of [400,403,404,409,422])
+   assert.equal(definitiveFailure(status),true)
+})

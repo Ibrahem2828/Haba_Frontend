@@ -1,3 +1,4 @@
+import {definitiveFailure} from './retry'
 import Finance from './Finance'
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {View,Text,TextInput,Pressable,StyleSheet,Share} from 'react-native'
@@ -88,7 +89,7 @@ export default function Register({api,owner,manager,grants}:Props){
    let result
    try{result=await api.call('sales',body,'POST',true,true,body.operation_id)}
    catch(e:any){
-     if(e.status>=400&&e.status<500&&e.status!==401)await save({...current,sending:null})
+     if(definitiveFailure(e.status))await save({...current,sending:null})
      throw e
    }
    await save({...current,sending:null})

@@ -1,3 +1,4 @@
+import {definitiveFailure} from './retry'
 import React,{useEffect,useRef,useState} from 'react'
 import {View,Text,Pressable,TextInput,StyleSheet,Alert} from 'react-native'
 import * as vault from 'expo-secure-store'
@@ -66,7 +67,7 @@ export default function Finance({api,owner,manager,grants,cart,done}:Props){
    let r
    try{r=await api.call('finance/'+action,body,'POST',true,true,key)}
    catch(e:any){
-     if(e.status>=400&&e.status<500&&e.status!==401){
+     if(definitiveFailure(e.status)){
        await ledger.write({});hold(null)
      }
      throw e
