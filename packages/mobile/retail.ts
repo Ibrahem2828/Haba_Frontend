@@ -62,7 +62,7 @@ export function book(store:Storage,user:string){
  async function write(state:Row){
    const pointer=JSON.parse(await store.getItemAsync(prefix)??'[0,0]')
    const slot=1-pointer[0]
-   const chunks=JSON.stringify(state).match(/.{1,450}/gu)??[]
+   const chunks=JSON.stringify(state).match(/[\s\S]{1,450}/gu)??[]
    if(!chunks.length||chunks.length>700)throw Error('يلزم مزامنة الطابور أولاً')
    for(let j=0;j<chunks.length;j++)await store.setItemAsync(prefix+'.'+slot+'.'+j,chunks[j])
    await store.setItemAsync(prefix,JSON.stringify([slot,chunks.length]))
