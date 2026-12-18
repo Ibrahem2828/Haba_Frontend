@@ -29,3 +29,16 @@ test('T02-06 offline snapshot searches product, SKU, size and shelf without netw
  assert.equal(lookup(rows,'قميص أحمر الثالث')[0].items.length,1)
  assert.equal(lookup(rows,'غير موجود').length,0)
 })
+import {addRow,whole,seriesSize} from '../packages/mobile/purchasing.ts'
+test('series multiplies pack counts and normalizes Arabic digits',()=>{
+ const rows=addRow(addRow([],'S','٢','',true),'M','٤','',true)
+ assert.equal(seriesSize(rows,'٣'),18)
+ assert.throws(()=>addRow(rows,'S','2','',true))
+ assert.throws(()=>whole('-1'))
+ assert.throws(()=>whole(''))
+})
+test('unit mode requires price, quantities cannot be fractional',()=>{
+ assert.throws(()=>addRow([],'S','1','',false))
+ assert.throws(()=>whole('1.5'))
+ assert.equal(addRow([],'S','1','١٢٫٥٠',false)[0].unit_cost,'12.50')
+})

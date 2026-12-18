@@ -19,14 +19,14 @@ export function client(app:'staff'|'customer',expired:()=>void){
     await store.setItemAsync(key,JSON.stringify(s),options)
     active=s
   }
-  async function call(path:string,body?:object,method=body?'POST':'GET',auth=true,retry=true):Promise<any>{
+  async function call(path:string,body?:object,method=body?'POST':'GET',auth=true,retry=true,key=uuid.v4()):Promise<any>{
     if(!/^https:\/\/[^/]+/.test(base))throw Error('لم تُضبط بيئة الاختبار الآمنة')
     const controller=new AbortController()
     const timer=setTimeout(()=>controller.abort(),15000)
     let r:Response
     try{
       r=await fetch(base+'/api/v1/'+path,{method,signal:controller.signal,
-        headers:{...(body instanceof FormData?{}:{'Content-Type':'application/json'}),...(auth&&active?{Authorization:'Bearer '+active.access_token}:{})},
+        headers:{...(method!=='GET'?{'Idempotency-Key':key}:{}),...(body instanceof FormData?{}:{'Content-Type':'application/json'}),...(auth&&active?{Authorization:'Bearer '+active.access_token}:{})},
         body:body instanceof FormData?body:body?JSON.stringify(body):undefined})
     }catch{throw Error('تعذر الاتصال، تحقق من الشبكة وأعد المحاولة')}
     finally{clearTimeout(timer)}
@@ -36,7 +36,7 @@ export function client(app:'staff'|'customer',expired:()=>void){
       if(!rotating)rotating=call('auth/refresh',{device_id:current.device_id,refresh_token:current.refresh_token},'POST',false)
         .then(x=>save({...current,...x})).finally(()=>{rotating=undefined})
       await rotating
-      return call(path,path==='auth/logout'?{refresh_token:active.refresh_token}:body,method,true,false)
+      return call(path,path==='auth/logout'?{refresh_token:active.refresh_token}:body,method,true,false,key)
     }
     if(!r.ok||!data){
       if(r.status===401&&(auth||path==='auth/refresh'))await clear()
@@ -66,5 +66,8 @@ export function client(app:'staff'|'customer',expired:()=>void){
     if(!/^\/api\/v1\/media\/[a-f0-9-]+$/.test(url))return undefined
     return {uri:base+url,headers:{Authorization:'Bearer '+active?.access_token}}
   }
-  return {login,logout,call,restore,clear,image}
+  function attachment(id:string){
+    return {uri:base+'/api/v1/purchases/'+id+'/attachment',headers:{Authorization:'Bearer '+active?.access_token}}
+  }
+  return {login,logout,call,restore,clear,image,attachment,device:()=>active?.device_id}
 }
