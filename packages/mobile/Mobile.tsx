@@ -7,7 +7,8 @@ import theme from '../ui/theme.json'
 import {phone,permissions,queue} from './core'
 import {client} from './client'
 
-type Page='دخول'|'حساب جديد'|'استعادة الحساب'|'حسابي'|'الموظفون'|'الأجهزة'|'سجل النشاط'|'التشخيص'|'الصلاحيات'|'تغيير كلمة المرور'
+import Catalog from './Catalog'
+type Page='المنتجات'|'دخول'|'حساب جديد'|'استعادة الحساب'|'حسابي'|'الموظفون'|'الأجهزة'|'سجل النشاط'|'التشخيص'|'الصلاحيات'|'تغيير كلمة المرور'
 type Kind='customer'|'staff'|'manager'|'support'
 type Profile={user:{id:string,identifier:string,role:Kind},grants:string[]}
 type Row={id:string,identifier:string,active:boolean,revoked_at:string,user_id:string,action:string,at:string,reason:string,last_seen_at:string}
@@ -112,6 +113,7 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
     {page==='حسابي'&&me&&<>
       <Text style={styles.text}>{roles[me.user.role]} · {me.user.identifier}</Text>
       {me.user.role==='staff'&&<Text style={styles.text}>سعر البيع متاح دائماً. {me.grants.map(x=>permissions[x]).join('، ')}</Text>}
+      {staff&&me.user.role!=='support'&&button('المنتجات',()=>go('المنتجات'),true)}
       {manager&&Object.keys(lists).map(n=>button(n,()=>list(n as keyof typeof lists),n==='الموظفون'))}
       {me.user.role==='support'&&button('تشخيص الاتصال',async()=>{
         const x=await api.call('support/diagnostics');go('التشخيص');setMessage('الخدمة متصلة · الإصدار '+x.version)
@@ -124,6 +126,7 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
       {button('تغيير كلمة المرور',()=>go('تغيير كلمة المرور'))}
       {button('تسجيل الخروج',api.logout)}
     </>}
+    {page==='المنتجات'&&me&&staff&&me.user.role!=='support'&&<Catalog api={api} owner={me.user.id} manager={manager} grants={me.grants}/>}
     {page==='تغيير كلمة المرور'&&<>
       {field('كلمة المرور الحالية',secret,setSecret)}{field('كلمة المرور الجديدة',next,setNext)}
       {button('حفظ والخروج',async()=>{await api.call('auth/password/change',{current_password:secret,new_password:next});await api.clear()},true)}

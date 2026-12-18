@@ -26,8 +26,8 @@ export function client(app:'staff'|'customer',expired:()=>void){
     let r:Response
     try{
       r=await fetch(base+'/api/v1/'+path,{method,signal:controller.signal,
-        headers:{'Content-Type':'application/json',...(auth&&active?{Authorization:'Bearer '+active.access_token}:{})},
-        body:body?JSON.stringify(body):undefined})
+        headers:{...(body instanceof FormData?{}:{'Content-Type':'application/json'}),...(auth&&active?{Authorization:'Bearer '+active.access_token}:{})},
+        body:body instanceof FormData?body:body?JSON.stringify(body):undefined})
     }catch{throw Error('تعذر الاتصال، تحقق من الشبكة وأعد المحاولة')}
     finally{clearTimeout(timer)}
     const data=await r.json().catch(()=>null)
@@ -62,5 +62,9 @@ export function client(app:'staff'|'customer',expired:()=>void){
     try{if(active)await call('auth/logout',{refresh_token:active.refresh_token})}
     finally{await clear()}
   }
-  return {login,logout,call,restore,clear}
+  function image(url:string){
+    if(!/^\/api\/v1\/media\/[a-f0-9-]+$/.test(url))return undefined
+    return {uri:base+url,headers:{Authorization:'Bearer '+active?.access_token}}
+  }
+  return {login,logout,call,restore,clear,image}
 }

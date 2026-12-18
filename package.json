@@ -12,7 +12,8 @@
     "expo-secure-store": "15.0.8",
     "react": "19.1.0",
     "react-native": "0.81.5",
-    "expo-modules-core": "3.0.30"
+    "expo-modules-core": "3.0.30",
+    "expo-document-picker": "14.0.8"
   },
   "devDependencies": {
     "typescript": "5.9.3",

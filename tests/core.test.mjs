@@ -19,3 +19,13 @@ test('write failure keeps prior queue',async()=>{
  await assert.rejects(q.append('b'))
  assert.deepEqual(await q.read(),['a'])
 })
+import {lookup} from '../packages/mobile/search.ts'
+test('T02-06 offline snapshot searches product, SKU, size and shelf without network',()=>{
+ const rows=JSON.parse(JSON.stringify([{id:'1',name:'قميص',code:'HR-000042',status:'published',items:[
+ {sku:'HR-000042-01',details:'M أحمر قطن',location:'الرف الثالث',price:'24000'},
+ {sku:'HR-000042-02',details:'L أزرق قطن',location:'الرف الثاني',price:'25000'}]}]))
+ assert.equal(lookup(rows,'hr-000042')[0].items.length,2)
+ assert.equal(lookup(rows,'HR-000042-02')[0].items[0].price,'25000')
+ assert.equal(lookup(rows,'قميص أحمر الثالث')[0].items.length,1)
+ assert.equal(lookup(rows,'غير موجود').length,0)
+})

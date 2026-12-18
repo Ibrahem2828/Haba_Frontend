@@ -24,7 +24,7 @@ export function queue(store:Store,account:string){
   }
   return {append,read}
 }
-export const permissions:Record<string,string>={catalog:'المنتجات',inventory:'المخزون',purchase:'المشتريات',sale:'البيع',discount:'الحسم',deposit:'العربون',credit:'الدين',returns:'الإرجاع',finance:'المالية والتكلفة',link:'ربط الفواتير',requests:'الطلبات',sync:'المزامنة'}
+export const permissions:Record<string,string>={publish:'نشر المنتجات',price:'تسعير المنتجات',history:'تاريخ الأسعار',catalog:'المنتجات',inventory:'المخزون',purchase:'المشتريات',sale:'البيع',discount:'الحسم',deposit:'العربون',credit:'الدين',returns:'الإرجاع',finance:'المالية والتكلفة',link:'ربط الفواتير',requests:'الطلبات',sync:'المزامنة'}
 export const errors:Record<string,string>={
   INVALID_CREDENTIALS:'تحقّق من الرقم وكلمة المرور',WRONG_APP:'استخدم التطبيق المخصص لحسابك',
   INVALID_CHALLENGE:'الرمز غير صحيح أو انتهت صلاحيته',OTP_UNAVAILABLE:'التحقق الهاتفي غير متاح حالياً',
