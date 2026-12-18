@@ -12,3 +12,9 @@ __pycache__/
 *.pem
 *.p12
 *.log
+
+/android/
+/ios/
+*.apk
+*.aab
+

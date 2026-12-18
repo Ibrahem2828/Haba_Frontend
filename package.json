@@ -1,0 +1,21 @@
+{
+  "name": "haba-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test --test-isolation=none tests/core.test.mjs"
+  },
+  "dependencies": {
+    "expo": "54.0.37",
+    "expo-secure-store": "15.0.8",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "expo-modules-core": "3.0.30"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/react": "19.1.17"
+  }
+}
