@@ -1,7 +1,7 @@
 import Finance from './Finance'
 import Register from './Register'
 import React,{useEffect,useRef,useState} from 'react'
-import {AppState,BackHandler,Image,KeyboardAvoidingView,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View} from 'react-native'
+import {ActivityIndicator,AppState,BackHandler,Image,KeyboardAvoidingView,Pressable,ScrollView,StatusBar,StyleSheet,Text,TextInput,View} from 'react-native'
 import {uuid} from 'expo-modules-core'
 import * as store from 'expo-secure-store'
 import brand from '../../assets/brand/tokens.json'
@@ -26,6 +26,9 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[count,setCount]=useState(0)
  const [rows,setRows]=useState<Row[]>([]),[cursor,setCursor]=useState(''),[target,setTarget]=useState<Row|null>(null)
  const [selected,setSelected]=useState<string[]>([]),[version,setVersion]=useState(0)
+ const scroll=useRef<ScrollView>(null)
+ const [focus,setFocus]=useState('')
+ useEffect(()=>{scroll.current?.scrollTo({y:0,animated:false});setFocus('')},[page])
  const working=useRef(false)
  function go(name:Page){
    setSecret('');setNext('');setCode('');setChallenge('');setReason('');setMessage('')
@@ -56,7 +59,7 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
    return ()=>{back.remove();state.remove()}
  },[busy,page,me])
  function button(label:string,task:()=>unknown,primary=false){
-   return <Pressable key={label} accessibilityRole="button" disabled={busy}
+   return <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:busy,busy}} disabled={busy}
      onPress={()=>void run(async()=>task())}
      style={({pressed})=>[styles.btn,primary&&styles.primary,pressed&&{backgroundColor:primary?colors.pressed:brand.rose},busy&&{opacity:.65}]}>
      <Text style={[styles.text,styles.buttonText,primary&&{color:brand.surface}]}>{label}</Text>
@@ -65,7 +68,8 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
  function field(label:string,value:string,set:(v:string)=>void,type:'password'|'phone'|'code'|'reason'='password'){
    return <View style={styles.group}><Text style={styles.text}>{label}</Text>
     <TextInput accessibilityLabel={label} editable={!busy} value={value} onChangeText={set}
-      style={[styles.text,styles.input]} secureTextEntry={type==='password'} autoCapitalize="none"
+      onFocus={()=>setFocus(label)} onBlur={()=>setFocus('')}
+      style={[styles.text,styles.input,focus===label&&styles.focused]} secureTextEntry={type==='password'} autoCapitalize="none"
       autoCorrect={false} keyboardType={type==='phone'?'phone-pad':type==='code'?'number-pad':'default'}
       maxLength={type==='reason'?240:128} autoComplete={type==='phone'?'tel':type==='code'?'sms-otp':'off'}/>
    </View>
@@ -92,14 +96,20 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
  const staff=app==='staff'
  return <KeyboardAvoidingView style={styles.screen} behavior="height">
   <StatusBar backgroundColor={brand.customerBackground} barStyle="dark-content"/>
-  <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.wrap}>
-   <View style={[styles.hero,staff&&{backgroundColor:brand.staffBackground}]}>
+  <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.wrap}>
+   <View style={[styles.hero,!!me&&styles.compact,staff&&{backgroundColor:brand.staffBackground}]}>
     <Image source={staff?require('../../assets/brand/PNG/Logo-White-512.png'):require('../../assets/brand/PNG/Logo-Red-512.png')}
-      style={{width:138,height:86}} resizeMode="contain" accessibilityLabel="حبّة رمان"/>
-    <Text style={[styles.text,staff&&{color:brand.staffForeground}]}>{copy[app]}</Text>
+      style={{width:me?46:82,height:me?56:102}} resizeMode="contain" accessibilityLabel="حبّة رمان"/>
+    <View style={styles.identity}>
+      <Text style={[styles.heading,staff&&{color:brand.staffForeground}]}>حبّة رمان</Text>
+      <Text style={[styles.caption,staff&&{color:brand.staffForeground}]}>{copy[app]}</Text>
+    </View>
+    {busy&&<ActivityIndicator color={staff?brand.staffForeground:brand.primary} accessibilityLabel="جارٍ التنفيذ"/>}
    </View>
    <View style={styles.card}>
-    <Text accessibilityRole="header" style={styles.heading}>{page}</Text>
+    {me&&page!=='حسابي'&&button('العودة إلى الرئيسية',()=>go('حسابي'))}
+    <Text accessibilityRole="header" style={styles.heading}>{page==='دخول'?'تسجيل الدخول':page==='حسابي'&&staff?'الرئيسية':page}</Text>
+    {page==='دخول'&&<Text style={styles.caption}>{staff?'استخدم رقم الجوال المسجّل لدى إدارة المحل.':'أدخل رقم جوالك وكلمة المرور للمتابعة.'}</Text>}
     {page==='دخول'&&<>
       {phoneBox}{field('كلمة المرور',secret,setSecret)}
       {button('تسجيل الدخول',async()=>{await api.login(number,secret);await enter(await api.call('auth/me'))},true)}
@@ -115,12 +125,21 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
     </>}
     {page==='حسابي'&&me&&<>
       <Text style={styles.text}>{roles[me.user.role]} · {me.user.identifier}</Text>
-      {me.user.role==='staff'&&<Text style={styles.text}>سعر البيع متاح دائماً. {me.grants.map(x=>permissions[x]).join('، ')}</Text>}
-      {staff&&me.user.role!=='support'&&button('المنتجات',()=>go('المنتجات'),true)}
-      {staff&&me.user.role!=='support'&&(manager||['finance','returns','credit'].some(k=>me.grants.includes(k)))&&button('المالية',()=>go('المالية'))}
-      {staff&&me.user.role!=='support'&&(manager||me.grants.includes('sale')||me.grants.includes('cashbox'))&&button('نقطة البيع',()=>go('نقطة البيع'))}
-      {staff&&me.user.role!=='support'&&button('المخزون والمشتريات',()=>go('المخزون والمشتريات'))}
-      {manager&&Object.keys(lists).map(n=>button(n,()=>list(n as keyof typeof lists),n==='الموظفون'))}
+      {staff&&me.user.role!=='support'&&<>
+       <Text style={styles.section} accessibilityRole="header">عمليات المحل</Text>
+       {(manager||me.grants.includes('sale')||me.grants.includes('cashbox'))&&button('نقطة البيع',()=>go('نقطة البيع'),true)}
+       <View style={styles.grid}>
+        <View style={styles.tile}>{button('المنتجات',()=>go('المنتجات'))}</View>
+        {(manager||['finance','returns','credit'].some(k=>me.grants.includes(k)))&&<View style={styles.tile}>{button('المالية',()=>go('المالية'))}</View>}
+       </View>
+       {button('المخزون والمشتريات',()=>go('المخزون والمشتريات'))}
+      </>}
+      {manager&&<>
+        <Text style={styles.section} accessibilityRole="header">إدارة الفريق</Text>
+        {Object.keys(lists).map(n=>button(n,()=>list(n as keyof typeof lists)))}
+      </>}
+      <Text style={styles.section} accessibilityRole="header">الحساب والأمان</Text>
+      {me.user.role==='staff'&&<Text style={styles.caption}>{me.grants.map(x=>permissions[x]).filter(Boolean).join('، ')}</Text>}
       {me.user.role==='support'&&button('تشخيص الاتصال',async()=>{
         const x=await api.call('support/diagnostics');go('التشخيص');setMessage('الخدمة متصلة · الإصدار '+x.version)
       },true)}
@@ -187,13 +206,20 @@ export default function Mobile({app}:{app:'customer'|'staff'}){
 const styles=StyleSheet.create({
  screen:{flex:1,direction:'rtl',backgroundColor:brand.customerBackground},
  wrap:{padding:16,paddingTop:(StatusBar.currentHeight??0)+16,paddingBottom:56,gap:16,width:'100%',maxWidth:540,alignSelf:'center'},
- hero:{alignItems:'center',padding:20,borderRadius:theme.radius.sheet,gap:8},
+ compact:{flexDirection:'row',padding:16,gap:14},
+ identity:{flexShrink:1,gap:2},
+ grid:{flexDirection:'row',flexWrap:'wrap',gap:12},
+ tile:{flexGrow:1,flexBasis:134},
+ caption:{fontSize:15,lineHeight:24,color:colors.secondary,textAlign:'right'},
+ section:{fontSize:19,fontWeight:'700',lineHeight:30,textAlign:'right',color:brand.primary,paddingTop:16,marginTop:8,borderTopWidth:1,borderTopColor:colors.disabled},
+ focused:{borderColor:colors.focus,borderWidth:2,paddingHorizontal:11},
+ hero:{backgroundColor:brand.rose,alignItems:'center',padding:20,borderRadius:theme.radius.sheet,gap:8},
  card:{backgroundColor:brand.surface,padding:20,borderRadius:theme.radius.sheet,gap:12},
  block:{padding:12,borderRadius:theme.radius.card,backgroundColor:brand.customerBackground,gap:8},
  group:{gap:4},text:{color:brand.ink,fontSize:16,lineHeight:26,textAlign:'right'},
  heading:{fontSize:24,lineHeight:36,fontWeight:'700',textAlign:'right',color:brand.ink},
- input:{borderWidth:1,borderRadius:theme.radius.input,borderColor:colors.outline,paddingHorizontal:12,minHeight:52},
- btn:{borderWidth:1,borderColor:brand.primary,minHeight:theme.buttonMinHeight,justifyContent:'center',borderRadius:theme.radius.input,padding:10},
- primary:{backgroundColor:brand.primary},buttonText:{textAlign:'center',color:brand.primary,fontWeight:'600'},
- notice:{padding:12,textAlign:'right',backgroundColor:brand.rose,color:brand.ink,fontSize:16,lineHeight:26}
+ input:{backgroundColor:brand.surface,borderWidth:1,borderRadius:theme.radius.input,borderColor:colors.outline,paddingHorizontal:12,minHeight:52},
+ btn:{backgroundColor:brand.customerBackground,borderWidth:1,borderColor:colors.outline,minHeight:theme.buttonMinHeight,justifyContent:'center',borderRadius:theme.radius.input,padding:10},
+ primary:{backgroundColor:brand.primary,borderColor:brand.primary},buttonText:{textAlign:'center',color:brand.primary,fontWeight:'600'},
+ notice:{borderRadius:theme.radius.input,padding:12,textAlign:'right',backgroundColor:brand.rose,color:brand.ink,fontSize:16,lineHeight:26}
 })
